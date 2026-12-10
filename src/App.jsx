@@ -25,7 +25,7 @@ const MEMBER_GEN_MAP = {
   Tle: "G3", Keng: "G3", Firstone: "G3", Latte: "G3", Namping: "G3", Thomas: "G3", Kong: "G3", Gems: "G3", Teetee: "G3",
   Kim: "G4", JJ: "G4", Ohm: "G4", Auau: "G4", Por: "G4", Save: "G4", Ryujin: "G4", Patji: "G4",
   Porsche: "G5", Phupha: "G5", Copper: "G5", Pung: "G5", Otto: "G5", North: "G5", Fifa: "G5", Wave: "G5", Pete: "G5",
-  Ton: "G6", Few: "G6", Thee: "G6", Teddy: "G6", Reeonn: "G6", Nan: "G6", Nick: "G6", JT: "G6",
+  Ton: "G6", Few: "G6", Thee: "G6", Teddy: "G6", Reeonn: "G6", Nan: "G6", Nick: "G6", JT: "G6", Nine: "G6",
 };
 const defaultMemberList = () => Object.keys(MEMBER_GEN_MAP);
 
@@ -181,8 +181,9 @@ function toTitleCaseEn(title) {
   const out = tokens.map((tok) => {
     if (/^\s+$/.test(tok) || tok === "") return tok;
     const prevStart = startOfPhrase;
-    startOfPhrase = /[:–—]$/.test(tok);
+    // 한글·숫자 등 영문이 아닌 토큰(예: [아이치이] 라벨)은 문장 시작 상태를 유지한다
     if (!/[A-Za-z]/.test(tok) || /[^\x00-\x7F]/.test(tok)) return tok;
+    startOfPhrase = /[:–—\]]$/.test(tok);
     const fixPart = (part, first) => {
       const core = wordCore(part);
       if (!core) return part;
