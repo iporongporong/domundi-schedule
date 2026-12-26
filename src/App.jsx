@@ -1375,7 +1375,7 @@ export default function App() {
           </div>
           {unlocked && (
             <div className="flex items-center gap-3">
-              <span className="text-xs font-medium px-2.5 py-1 rounded-full" style={{ background: "#E3E5F6", color: "#4A4F7A" }}>관리자 모드</span>
+              <span className="text-xs font-medium px-2.5 py-1 rounded-full" style={{ background: "#A6ABF7", color: "#1F2350" }}>관리자 모드</span>
               <button onClick={() => setShowSettings(true)} title="설정" style={{ color: "#111111" }}><SettingsIcon size={20} /></button>
               <button onClick={() => authLogout()} title="로그아웃" style={{ color: "#8E8E93" }}><LogOut size={20} /></button>
             </div>
@@ -1558,7 +1558,7 @@ export default function App() {
                       isSpecificFilter && visibleEvents.length > 0
                         ? dayFillColor
                         : filterCategory === "ALL" && birthdayNames.length > 0
-                        ? "#3157B5CC"
+                        ? "#D8DCFF"
                         : "#F8F8F8",
                     opacity: inMonth ? 1 : 0.35,
                     minHeight: 0,
@@ -1572,7 +1572,7 @@ export default function App() {
                         height: 24,
                         borderRadius: 999,
                         background: isToday ? "#111111" : "transparent",
-                        color: isToday ? "#fff" : (isSpecificFilter && visibleEvents.length > 0) || (filterCategory === "ALL" && birthdayNames.length > 0) ? "#fff" : "#111111",
+                        color: isToday ? "#fff" : isSpecificFilter && visibleEvents.length > 0 ? "#fff" : "#111111",
                       }}
                     >
                       {d.getDate()}
@@ -1585,8 +1585,8 @@ export default function App() {
                         height: 22,
                         fontSize: 11,
                         fontWeight: 500,
-                        borderTop: `1px solid ${isSpecificFilter || birthdayNames.length > 0 ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.08)"}`,
-                        color: isSpecificFilter || birthdayNames.length > 0 ? "rgba(255,255,255,0.92)" : "#8E8E93",
+                        borderTop: `1px solid ${isSpecificFilter ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.08)"}`,
+                        color: isSpecificFilter ? "rgba(255,255,255,0.92)" : "#8E8E93",
                       }}
                     >
                       +{visibleEvents.length}
@@ -1627,7 +1627,7 @@ export default function App() {
               <li className="text-[13px]" style={{ lineHeight: 1.6, color: "#808086" }}>서비스 개선을 위해 익명화된 방문 통계(Google Analytics)를 수집하고 있으며, 개인을 식별할 수 있는 정보는 수집하지 않습니다.</li>
               <li className="text-[13px]" style={{ lineHeight: 1.6, color: "#808086" }}>
                 일정 오류 제보나 문의는{" "}
-                <a href="https://blog.naver.com/boyslog" target="_blank" rel="noopener noreferrer" style={{ color: "#8C97C4", textDecoration: "underline" }}>블로그</a>
+                <a href="https://blog.naver.com/boyslog" target="_blank" rel="noopener noreferrer" style={{ color: "#A6ABF7", textDecoration: "underline" }}>블로그</a>
                 를 통해 남겨 주세요.
               </li>
             </ol>
@@ -1658,7 +1658,7 @@ export default function App() {
               const [, mm, dd] = dayKey.split("-");
               const names = Object.entries(settings.birthdays || {}).filter(([, md]) => md === `${mm}-${dd}`).map(([n]) => n);
               return names.length > 0 ? (
-                <p className="text-base font-medium mb-3 flex items-center gap-2"><Cake size={19} style={{ color: "#3157B5" }} /> {names.join(", ")} 생일</p>
+                <p className="text-base font-medium mb-3 flex items-center gap-2"><Cake size={19} style={{ color: "#A6ABF7" }} /> {names.join(", ")} 생일</p>
               ) : null;
             })()}
             <div>
