@@ -18,6 +18,13 @@ const hslToHex = (h, s, l) => {
 const GEN_COLORS = ["#E4586B", "#EF9247", "#DEB23A", "#4FA37A", "#4A87C9", "#9075CE"];
 const GEN_KEYS = ["G1", "G2", "G3", "G4", "G5", "G6"];
 
+// 필터 셀렉트에 나오는 그룹 (이름 -> 소속 멤버)
+const MEMBER_GROUPS = {
+  DEXX: ["Jamessu", "Yim", "Tutor", "Auau", "Por", "Teetee"],
+  Trainee: ["Fifa", "Reeonn", "Teddy", "Pete"],
+};
+const GROUP_KEYS = Object.keys(MEMBER_GROUPS);
+
 // 실제 도문디 멤버 로스터 (Gen1~6)
 const MEMBER_GEN_MAP = {
   Mark: "G1", Park: "G1", Zee: "G1", Max: "G1", Poppy: "G1", Tommy: "G1", Jimmy: "G1",
@@ -1149,7 +1156,7 @@ export default function App() {
   const [detailEvent, setDetailEvent] = useState(null);
   const [editingEvent, setEditingEvent] = useState(undefined); // undefined = closed, null = new, obj = edit
   const [showSettings, setShowSettings] = useState(false);
-  const [filterCategory, setFilterCategory] = useState("ALL"); // "ALL" | "CP" | "G1".."G6"
+  const [filterCategory, setFilterCategory] = useState("ALL"); // "ALL" | "CP" | "GROUP" | "G1".."G6"
   const [filterValue, setFilterValue] = useState("");
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(!IS_ADMIN_PATH);
@@ -1221,6 +1228,16 @@ export default function App() {
       // CP로 태그되진 않았어도, 그 CP 소속 멤버 중 한 명이라도 이 일정에 있으면 매칭
       const cpMemberNames = CP_MEMBERS[filterValue] || [];
       return (ev.members || []).some((m) => cpMemberNames.includes(m));
+    }
+    if (filterCategory === "GROUP") {
+      // 그룹 일정 = 그룹 멤버 전원이 참여했거나, 제목/메모에 그룹명이 적힌 일정 (멤버 일부만 낀 일정은 제외)
+      const isGroupEvent = (key) => {
+        const names = MEMBER_GROUPS[key] || [];
+        const text = `${ev.title || ""} ${ev.memo || ""}`.toLowerCase();
+        if (text.includes(key.toLowerCase())) return true;
+        return names.length > 0 && names.every((m) => (ev.members || []).includes(m));
+      };
+      return filterValue === "__ALL__" ? GROUP_KEYS.some(isGroupEvent) : isGroupEvent(filterValue);
     }
     if (filterValue === "__ALL__") {
       // ev.gens에 정식으로 태그돼 있지 않아도, 실제 멤버 목록을 현재 Gen 매핑 기준으로 다시 확인해서 매칭
@@ -1439,6 +1456,7 @@ export default function App() {
             >
               <option value="ALL">전체보기</option>
               <option value="CP">CP</option>
+              <option value="GROUP">Group</option>
               {GEN_KEYS.map((g) => (
                 <option key={g} value={g}>GEN{g.slice(1)}</option>
               ))}
@@ -1451,7 +1469,12 @@ export default function App() {
                 value={filterValue}
                 onChange={(e) => setFilterValue(e.target.value)}
               >
-                {filterCategory === "CP"
+                {filterCategory === "GROUP"
+                  ? [
+                      <option key="__ALL__" value="__ALL__">전체 그룹</option>,
+                      ...GROUP_KEYS.map((k) => <option key={k} value={k}>{k}</option>),
+                    ]
+                  : filterCategory === "CP"
                   ? [
                       <option key="__ALL__" value="__ALL__">전체 CP</option>,
                       ...[...settings.cpList].sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>),
@@ -1504,6 +1527,7 @@ export default function App() {
                   // 정식 CP 태그는 없고 멤버 한 명만 매칭된 경우 → 회색 유지
                   return "#A8A296";
                 }
+                if (filterCategory === "GROUP") return colorForEvent(ev);
                 if (filterCategory !== "CP" && filterValue !== "__ALL__") {
                   // 특정 멤버 선택: 그 멤버가 속한 CP가 이 일정에 걸려있으면 그 CP 색을, 아니면(다른 CP의 부속 멤버로만 낀 경우 등) 회색
                   const memberCpId = MEMBER_TO_CP[filterValue];
