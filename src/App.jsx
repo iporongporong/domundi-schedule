@@ -256,6 +256,39 @@ function buildMonthGrid(year, month) {
   return days;
 }
 
+// 예전 표기(대소문자 다른 이름, James 등)를 현재 표기로 정리하고, 빠진 기본 멤버(예: Nine)는 채워 넣는다
+const MEMBER_ALIASES = { james: "Jamessu", nunew: "Nunew", firstone: "Firstone", teetee: "Teetee", auau: "Auau" };
+function cleanMemberList(list) {
+  const canon = (n) => {
+    const key = String(n).trim().toLowerCase();
+    if (MEMBER_ALIASES[key]) return MEMBER_ALIASES[key];
+    const hit = Object.keys(MEMBER_GEN_MAP).find((m) => m.toLowerCase() === key);
+    return hit || String(n).trim();
+  };
+  const seen = new Set();
+  const out = [];
+  [...(list || []), ...defaultMemberList()].forEach((n) => {
+    const c = canon(n);
+    if (c && !seen.has(c.toLowerCase())) {
+      seen.add(c.toLowerCase());
+      out.push(c);
+    }
+  });
+  return out;
+}
+function cleanBirthdays(b) {
+  const canonOf = (n) => {
+    const key = String(n).trim().toLowerCase();
+    return MEMBER_ALIASES[key] || Object.keys(MEMBER_GEN_MAP).find((m) => m.toLowerCase() === key) || n;
+  };
+  const out = {};
+  Object.entries(b || {}).forEach(([name, md]) => {
+    const c = canonOf(name);
+    if (c === name || !(c in (b || {}))) out[c] = md; // 정식 이름이 이미 있으면 옛 표기는 버림
+  });
+  return out;
+}
+
 // ---------- storage ----------
 // schedules & settings live in Firebase Realtime Database (shared, everyone sees them).
 // editing requires Firebase email login on the /admin page.
@@ -276,6 +309,8 @@ async function loadStorage() {
     // key not found yet, fine
   }
   delete settings.pin; // 예전 PIN 방식의 잔여 값은 사용하지 않음
+  settings.memberList = cleanMemberList(settings.memberList);
+  settings.birthdays = cleanBirthdays(settings.birthdays);
   return { schedules, settings };
 }
 
